@@ -105,6 +105,7 @@ namespace Storm.GridCulling
             _dirty.Clear();
         }
 
+        /// <summary>Update the cull based on the camera; sort of like adding another "source" of the outside</summary>
         public void UpdateCamera(Vector3I cam, bool gridChanged, HashSet<IMySlimBlock> recheck)
         {
             if (!gridChanged)
@@ -131,8 +132,7 @@ namespace Storm.GridCulling
             AddAround(_room, recheck);
         }
 
-        public bool IsInterior(Vector3I c) { return _interior.Contains(c); }
-
+        /// <summary>Try finding a way out-- semi grid fill</summary>
         void TryEscape(Vector3I seed)
         {
             if (IsOutside(seed) || _interior.Contains(seed) || _escaped.Contains(seed)) return;
@@ -178,12 +178,14 @@ namespace Storm.GridCulling
             _changed.UnionWith(_visited);
         }
 
+        /// <summary>Try to add a block to the output changed set</summary>
         void AddBlock(Vector3I c, HashSet<IMySlimBlock> set)
         {
             var b = _grid.GetCubeBlock(c);
             if (b != null) set.Add(b);
         }
 
+        /// <summary>Try to add a blocks to the output changed set; also includes each cells' neighbors</summary>
         void AddAround(HashSet<Vector3I> cells, HashSet<IMySlimBlock> set)
         {
             foreach (var c in cells)
@@ -194,8 +196,10 @@ namespace Storm.GridCulling
             }
         }
 
+        /// <summary>Whether this cell is considered outside (with the checking for the camera "room" as well)</summary>
         bool IsWet(Vector3I c) => !_interior.Contains(c) || _room.Contains(c);
 
+        /// <summary>Whether this block is visible according to the current cull cache state</summary>
         public bool IsVisible(IMySlimBlock b)
         {
             Vector3I min = b.Min;
@@ -214,6 +218,7 @@ namespace Storm.GridCulling
             return false;
         }
 
+        /// <summary>Whether this block is see-through</summary>
         bool IsSeeThrough(MyCubeBlockDefinition def)
         {
             bool res;
@@ -225,6 +230,7 @@ namespace Storm.GridCulling
             return res;
         }
 
+        /// <summary>Whether a cell and direction is "solid" (airtight + not see-through)</summary>
         bool IsFaceSolid(IMySlimBlock b, Vector3I cell, Vector3I dir)
         {
             if (b == null || !b.IsFullIntegrity) return false;

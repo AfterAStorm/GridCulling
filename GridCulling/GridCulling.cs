@@ -34,7 +34,7 @@ namespace Storm.GridCulling
         readonly ConcurrentDictionary<IMyCubeGrid, CullCache> _culls = new ConcurrentDictionary<IMyCubeGrid, CullCache>();
         bool _running;
 
-        object _camLock = new object();
+        readonly object _camLock = new object();
         Vector3D _camPos;
 
         bool IsClient() => !MyAPIGateway.Utilities.IsDedicated;
@@ -52,7 +52,7 @@ namespace Storm.GridCulling
             _running = true;
 
             MyAPIGateway.Entities.OnEntityAdd += OnEntityAdd;
-            // removed is a part of OnClose
+            // instead of OnEntityRemove, we use grid.OnGridMarkForClose
             MyAPIGateway.Parallel.StartBackground(Process);
         }
 
@@ -109,44 +109,6 @@ namespace Storm.GridCulling
             _culls.Clear();
         }
 
-        /*bool IsNeighborObstructing(IMySlimBlock block, IMySlimBlock neighbor)
-        {
-            // might not hide model when not built or damaged
-            if (!neighbor.IsFullIntegrity)
-            {
-                return false;
-            }
-            var neighborDef = (MyCubeBlockDefinition)neighbor.BlockDefinition;
-            bool? fullAirTightness = neighborDef.IsAirTight;
-            if (fullAirTightness.HasValue)
-            {
-                // airtightness is a form of "probably has transparency", so if the whole block isnt, it mustn't be, right?
-                if (fullAirTightness.Value == true)
-                    return true; // fully airtight, we can ignore this
-                // fully not airtight, we can call it quits
-                return false;
-            }
-            var neighborMountPoints = neighborDef.MountPoints;
-
-            var dir = neighbor.Position - block.Position;
-            Quaternion rot;
-            neighbor.Orientation.GetQuaternion(out rot);
-            foreach (var mp in neighborMountPoints)
-            {
-                if (!Vector3I.BoxContains(block.Min, block.Max, (Vector3I)(rot * mp.Normal + neighbor.Position)))
-                    continue; // not the mp we are looking for
-                Vector3I mpSize = Vector3I.Abs(Vector3I.Round(mp.End - mp.Start));
-                Log($"valid mountpoint: {block} neighbor {neighbor} {mpSize} {mp.PressurizedWhenOpen} {mp.PressurizedWhenClosed}");
-                if (mpSize.X + mpSize.Y + mpSize.Z != 2 || (!mp.PressurizedWhenOpen))
-                {
-                    return false; // isn't full mountpoint
-                }
-
-            }
-
-            return true;
-        }*/
-
         private void OnEntityAdd(IMyEntity obj)
         {
             if (!(obj is IMyCubeGrid))
@@ -154,7 +116,6 @@ namespace Storm.GridCulling
             IMyCubeGrid grid = (IMyCubeGrid)obj;
             if (grid.Physics == null) // don't do culling on projections... i guess?
                 return;
-            // Log($"Grid added: {grid}");
 
             var c = new CullCache(grid);
             _culls[grid] = c;
@@ -187,7 +148,7 @@ namespace Storm.GridCulling
         {
             IMyCubeBlock fat = block.FatBlock;
             if (fat == null)
-                return; // the game actually culls armor blocks since they're like... baked into a single mesh
+                return; // the game actually culls armor blocks since they're like... baked into a single mesh; some armor blocks do have a fat block (e.g. armor panel), so they are hidden.. but at what cost?
             fat.Visible = visible;
         }
 
@@ -195,7 +156,7 @@ namespace Storm.GridCulling
         {
             base.UpdateBeforeSimulation();
             var cam = MyAPIGateway.Session?.Camera;
-            if (cam != null)
+            if (cam != null) // i would do this in Draw() but i'm not sure it really matters, the lock shouldn't be held for very long on either step
                 lock (_camLock) _camPos = cam.Position;
         }
     }
