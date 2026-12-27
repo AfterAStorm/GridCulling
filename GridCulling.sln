@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37806.7 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GridCulling", "GridCulling\GridCulling.csproj", "{EB60F89E-7E1C-40FC-A7B6-62EA5E0B564B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{EB60F89E-7E1C-40FC-A7B6-62EA5E0B564B}.Debug|x64.ActiveCfg = Debug|x64
+		{EB60F89E-7E1C-40FC-A7B6-62EA5E0B564B}.Debug|x64.Build.0 = Debug|x64
+		{EB60F89E-7E1C-40FC-A7B6-62EA5E0B564B}.Release|x64.ActiveCfg = Release|x64
+		{EB60F89E-7E1C-40FC-A7B6-62EA5E0B564B}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {014FA39E-6C9D-4967-9B74-AABF4CE647D3}
+	EndGlobalSection
+EndGlobal
