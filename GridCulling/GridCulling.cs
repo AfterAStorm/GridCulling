@@ -79,7 +79,8 @@ namespace Storm.GridCulling
                 {
                     if (_culls.TryGetValue(work.Grid, out cache))
                     {
-                        cache.MarkDirty(work.Block);
+                        if (work.Block != null)
+                            cache.MarkDirty(work.Block);
                         touched.Add(work.Grid);
                     }
                 }
@@ -118,10 +119,16 @@ namespace Storm.GridCulling
                 return;
 
             var c = new CullCache(grid);
-            _culls[grid] = c;
+            _blockCache.Clear();
             grid.GetBlocks(_blockCache);
             foreach (var b in _blockCache)
-                c.MarkDirty(b);
+                c.MarkDirty(b); // mark manually circumvent the queueing system
+            _blockCache.Clear();
+            _dirtyGrids.Enqueue(new DirtyWork()
+            {
+                Grid = grid
+            }); // ask the queueing system for a refresh
+            _culls[grid] = c;
             grid.OnBlockAdded += MarkDirty; // doesn't call OnBlockAdded on paste, game load, new grid, grid split
             grid.OnBlockRemoved += MarkDirty; // called twice on split... for whatever reason
             grid.OnBlockIntegrityChanged += MarkDirty;
