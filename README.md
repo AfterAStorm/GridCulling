@@ -2,7 +2,7 @@
 
 A mod that serves as a replacement for other block culling mods.
 
-Do keep in mind, it's not battle tested, and there are surely block combinations that might cause visibly hidden blocks.
+Do keep in mind: it's not battle tested, and there are surely block combinations that might cause visibly hidden blocks.
 
 Notes:
 * It's client-side only.
@@ -16,4 +16,4 @@ Notes:
 
 The grid fill algorithm used was suggested by means of our AI overlords. Implementation is mostly *its* doing, except for a few bug fixes, and the session component.
 
-For this (and any other projects); AI must be only used as a tool, and not as a replacement. If you cannot understand why or how *its* output works, then you are doing using wrong.
+For this (and any other projects): AI must be only used as a tool, and not as a replacement. If you cannot understand why or how *its* output works, then you are using wrong.
