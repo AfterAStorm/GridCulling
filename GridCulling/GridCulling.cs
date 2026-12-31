@@ -41,7 +41,7 @@ namespace Storm.GridCulling
 
         private void Log(string message)
         {
-            MyLog.Default.WriteLineAndConsole($"[GridCulling]: {message}");
+            MyLog.Default.WriteLineAndConsole($"[GridCulling] {message}");
         }
 
         public override void LoadData()
@@ -54,6 +54,7 @@ namespace Storm.GridCulling
             MyAPIGateway.Entities.OnEntityAdd += OnEntityAdd;
             // instead of OnEntityRemove, we use grid.OnGridMarkForClose
             MyAPIGateway.Parallel.StartBackground(Process);
+            Log("Started processing thread");
         }
 
         protected override void UnloadData()
@@ -108,14 +109,13 @@ namespace Storm.GridCulling
                 MyAPIGateway.Parallel.Sleep(10);
             }
             _culls.Clear();
+            Log("Stopped processing thread");
         }
 
         private void OnEntityAdd(IMyEntity obj)
         {
-            if (!(obj is IMyCubeGrid))
-                return;
-            IMyCubeGrid grid = (IMyCubeGrid)obj;
-            if (grid.Physics == null) // don't do culling on projections... i guess?
+            IMyCubeGrid grid = obj as IMyCubeGrid;
+            if (grid == null || grid.Physics == null) // don't do culling on projections or grids w/o physics (e.g. previews, other)
                 return;
 
             var c = new CullCache(grid);
